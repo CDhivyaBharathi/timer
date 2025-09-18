@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title> Timer </title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body { 
+      font-family: Arial, sans-serif; 
+      text-align: center; 
+      margin-top: 50px; 
+      background: #fafafa;
+    }
+    .circle-timer {
+      width: 320px;
+      height: 320px;
+      border-radius: 50%;
+      background: #f0f0f0;
+      margin: 40px auto 20px auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 20px #ccc;
+      position: relative;
+      transition: background 0.5s;
+      touch-action: manipulation;
+    }
+    #timer {
+      font-size: 60px;
+      font-weight: bold;
+      color: #333;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 100%;
+      text-align: center;
+      pointer-events: none;
+      user-select: none;
+    }
+    #player {
+      font-size: 28px;
+      margin: 20px;
+      user-select: none;
+      font-weight: 900;
+      color: #fff;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      border-radius: 16px;
+      padding: 16px 32px;
+      display: inline-block;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.10);
+      transition: background 0.4s, color 0.4s;
+      background: #222; /* Default solid color */
+    }
+    /* Player-specific solid backgrounds */
+    .player1 { background: #FFB347 !important; color: #222 !important; }
+    .player2 { background: #77DD77 !important; color: #222 !important; }
+    .player3 { background: #779ECB !important; color: #fff !important; }
+    .player4 { background: #FF6961 !important; color: #fff !important; }
+    .gameover { background: #222 !important; color: #fff !important; }
+    button {
+      font-size: 18px;
+      padding: 10px 30px;
+      margin-top: 20px;
+      border-radius: 8px;
+      border: none;
+      background: #4CAF50;
+      color: white;
+      cursor: pointer;
+      min-width: 100px;
+      min-height: 44px;
+      margin-bottom: 10px;
+      touch-action: manipulation;
+    }
+    button:hover, button:active, button:focus {
+      background: #388e3c;
+      outline: none;
+    }
+    #pauseBtn {
+      background: #f39c12;
+      margin-left: 10px;
+    }
+    #pauseBtn:hover, #pauseBtn:active, #pauseBtn:focus {
+      background: #e67e22;
+      outline: none;
+    }
+    @media (max-width: 500px) {
+      .circle-timer {
+        width: 90vw;
+        height: 90vw;
+        max-width: 90vw;
+        max-height: 90vw;
+      }
+      #timer {
+        font-size: 14vw;
+      }
+      #player {
+        font-size: 7vw;
+        padding: 10px 10px;
+      }
+      button {
+        font-size: 6vw;
+        min-width: 80px;
+        min-height: 40px;
+      }
+      h1 {
+        font-size: 7vw !important;
+      }
+    }
+    h1 {
+      font-size: 32px;
+      max-font-size: 32px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Timer</h1>
+  
+  <div id="player">Press Start</div>
+  <div class="circle-timer" id="circle-timer">
+    <div id="timer">1</div>
+  </div>
+  <button onclick="startGame()" id="startBtn">Start</button>
+  <button onclick="pauseGame()" id="pauseBtn" style="display:none;">Pause</button>
+
+  <script>
+    let totalTime = 40;
+    let turnTime = 10;
+    let currentTime = 1;
+    let interval;
+    let player = 1;
+    let totalElapsed = 0;
+    let paused = false;
+
+    // Assign a unique color for each player
+    const playerColors = [
+      "#f0f0f0", // default/unused
+      "#FFB347", // Player 1 - orange
+      "#77DD77", // Player 2 - green
+      "#779ECB", // Player 3 - blue
+      "#FF6961"  // Player 4 - red
+    ];
+
+    function setPlayerColor(playerNum) {
+      document.getElementById("circle-timer").style.background = playerColors[playerNum];
+    }
+
+    function setPlayerText(playerNum) {
+      const playerDiv = document.getElementById("player");
+      playerDiv.className = ""; // Remove all classes
+      if (playerNum === "gameover") {
+        playerDiv.textContent = "Game Over!";
+        playerDiv.classList.add("gameover");
+      } else if (playerNum === "start") {
+        playerDiv.textContent = "Press Start";
+        playerDiv.className = "";
+      } else {
+        playerDiv.textContent = "Player " + playerNum + "'s Turn";
+        playerDiv.classList.add("player" + playerNum);
+      }
+    }
+
+    function startGame() {
+      clearInterval(interval);
+      currentTime = 1;
+      totalElapsed = 0;
+      player = 1;
+      paused = false;
+      setPlayerText(player);
+      document.getElementById("timer").textContent = currentTime;
+      setPlayerColor(player);
+      document.getElementById("pauseBtn").style.display = "inline-block";
+      document.getElementById("startBtn").disabled = true;
+      document.getElementById("pauseBtn").textContent = "Pause";
+
+      interval = setInterval(runTimer, 1000);
+    }
+
+    function runTimer() {
+      if (paused) return;
+      document.getElementById("timer").textContent = currentTime;
+
+      if (currentTime === 1) {
+        setPlayerColor(player);
+        setPlayerText(player);
+      }
+
+      currentTime++;
+      totalElapsed++;
+
+      if (currentTime > turnTime) {
+        currentTime = 1;
+        player++;
+        if (player > 4) player = 1;
+        // Color and player text will update at the next tick (when currentTime === 1)
+      }
+
+      if (totalElapsed >= totalTime) {
+        clearInterval(interval);
+        setPlayerText("gameover");
+        document.getElementById("pauseBtn").style.display = "none";
+        document.getElementById("startBtn").disabled = false;
+      }
+    }
+
+    function pauseGame() {
+      paused = !paused;
+      document.getElementById("pauseBtn").textContent = paused ? "Resume" : "Pause";
+      if (!paused && !interval) {
+        interval = setInterval(runTimer, 1000);
+      }
+    }
+  </script>
+</body>
